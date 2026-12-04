@@ -34,7 +34,7 @@ Tested on a Samsung EHS monobloc. It should work with any heat pump that provide
 The Marketplace asks you to connect GitHub if you haven't. It replaced HACS in Home Assistant 2026.11; on an
 older version, add the repository to HACS as a custom repository of type **Dashboard**.
 
-This button opens the card directly (the badge still shows the old HACS name):
+This button opens the card directly:
 
 [![Open your Home Assistant instance and open this repository in the Marketplace.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=wawyed&repository=heat-pump-house-card&category=plugin)
 
