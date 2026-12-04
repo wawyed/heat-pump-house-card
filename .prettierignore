@@ -1,0 +1,6 @@
+dist/
+docs/_build/
+.superpowers/
+package-lock.json
+src/heat-pump-house-card.js
+tests/*.mjs

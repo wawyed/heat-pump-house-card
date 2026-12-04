@@ -1,0 +1,93 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>heat-pump-house-card preview</title>
+    <link rel="icon" href="data:," />
+    <style>
+      body { background:#111; color:#e1e1e1; font-family:Roboto,system-ui,sans-serif; margin:16px;
+        --primary-text-color:#e1e1e1; --secondary-text-color:#9b9b9b; --card-background-color:#1c1c1c;
+        --secondary-background-color:rgba(127,127,127,.08); --divider-color:#3a4048; }
+      body.light { background:#fafafa; color:#212121; --primary-text-color:#212121; --secondary-text-color:#727272;
+        --card-background-color:#ffffff; --divider-color:#d0d4d8; }
+      h2 { font-size:14px; font-weight:500; margin:18px 0 6px; }
+      .row { display:flex; gap:24px; align-items:flex-start; flex-wrap:wrap; }
+      .phone { width:340px; } .desk { width:800px; }
+      heat-pump-house-card { display:block; background:var(--card-background-color); border-radius:12px; }
+    </style>
+  </head>
+  <body>
+    <div id="out"></div>
+    <script type="module">
+      import '../dist/heat-pump-house-card.js';
+
+      const params = new URLSearchParams(location.search);
+      if (params.get('theme') === 'light') document.body.classList.add('light');
+
+      const entities = {
+        compressor_hz: 'sensor.hz', target_hz: 'sensor.target_hz', outside: 'sensor.outside', defrost: 'binary_sensor.defrost',
+        status: 'sensor.status', mode: 'sensor.status', flow_temp: 'sensor.flow', return_temp: 'sensor.return',
+        flow_rate: 'sensor.rate', flow_target: 'sensor.flow_target', power_in: 'sensor.power_in', heat_out: 'sensor.heat_out',
+        cop: 'sensor.cop', heat_today: 'sensor.heat_today', electric_today: 'sensor.electric_today', valve: 'binary_sensor.valve',
+      };
+      const heating = { room_temperature: 'sensor.room', room_target: 'climate.heating', switch: 'climate.heating' };
+      const phase = { type: 'phase_change', temperature: 'sensor.store', percent: 'sensor.store_percent',
+        energy: 'sensor.store_energy', element: 'binary_sensor.element', switch: 'water_heater.hot_water' };
+      const tank = { type: 'tank', temperature: 'sensor.tank_top', temperature_bottom: 'sensor.tank_bottom',
+        element: 'binary_sensor.element', switch: 'water_heater.hot_water' };
+      const full = { entities, heating, store: phase, areas: { stats: { tap_action: { action: 'more-info' } } } };
+      const named = { ...full, heating: { ...heating, name: 'Radiators' }, store: { ...phase, name: 'Sunamp' } };
+
+      const base = { 'sensor.hz': 17, 'sensor.target_hz': 17, 'sensor.rate': 7.4, 'binary_sensor.valve': 'off',
+        'sensor.flow': 31.2, 'sensor.return': 28.5, 'sensor.outside': 8.8, 'sensor.flow_target': 31.5, 'sensor.room': 20.6,
+        'sensor.store_energy': 4.2, 'sensor.store_percent': 62, 'sensor.store': 55.1, 'binary_sensor.defrost': 'off',
+        'binary_sensor.element': 'off', 'sensor.power_in': 476, 'sensor.heat_out': 2231, 'sensor.cop': 4.69,
+        'sensor.heat_today': 11.0, 'sensor.electric_today': 3.2, 'sensor.status': 'Heating', 'climate.heating': 'heat',
+        'water_heater.hot_water': 'eco', 'sensor.tank_top': 52.4, 'sensor.tank_bottom': 31.8 };
+      const hotWater = { 'binary_sensor.valve': 'on', 'sensor.flow': 48.9, 'sensor.return': 44.1, 'sensor.hz': 54,
+        'sensor.target_hz': 60, 'sensor.power_in': 1840, 'sensor.heat_out': 5120, 'sensor.cop': 2.78, 'sensor.status': 'Hot water' };
+      const fahrenheit = { 'sensor.flow': 88.2, 'sensor.return': 83.3, 'sensor.outside': 47.8, 'sensor.flow_target': 88.7,
+        'sensor.room': 69.1, 'sensor.store': 131.2, 'sensor.tank_top': 126.3, 'sensor.tank_bottom': 89.2, 'sensor.rate': 2.0 };
+
+      const cases = {
+        'Phase change, heating': { config: named },
+        'Phase change, hot water': { config: named, values: hotWater },
+        'Water tank': { config: { ...full, store: tank } },
+        'Water tank, hot water, element on': { config: { ...full, store: tank }, values: { ...hotWater, 'binary_sensor.element': 'on' } },
+        'No store': { config: { entities: { ...entities, valve: undefined }, heating } },
+        'Store only, long name': { config: { entities: { ...entities, valve: undefined }, store: { ...tank, name: 'HOT WATER CYLINDER' } }, values: hotWater },
+        'Minimal': { config: { entities: { power_in: 'sensor.power_in', flow_temp: 'sensor.flow' }, heating: {} } },
+        'Bare': { config: {} },
+        '°F': { config: { ...full, store: tank }, values: fahrenheit, units: '°F' },
+        'Defrost': { config: full, values: { 'binary_sensor.defrost': 'on', 'sensor.heat_out': -3420, 'sensor.flow': 22.4,
+          'sensor.return': 26.1, 'sensor.status': 'Defrost', 'sensor.cop': 'unavailable' } },
+        'Idle': { config: full, values: { 'sensor.hz': 0, 'sensor.target_hz': 0, 'sensor.rate': 0, 'sensor.power_in': 6.2,
+          'sensor.heat_out': 0, 'sensor.cop': 'unavailable', 'sensor.status': 'Idle' } },
+        'Everything unavailable': { config: full, values: Object.fromEntries(Object.keys(base).map((k) => [k, 'unavailable'])) },
+      };
+
+      function hass(values = {}, units = '°C') {
+        const states = {};
+        for (const [id, state] of Object.entries({ ...base, ...values })) states[id] = { entity_id: id, state: String(state), attributes: {} };
+        states['climate.heating'].attributes = { temperature: units === '°F' ? 70 : 21 };
+        if (units === '°F') states['sensor.rate'].attributes = { unit_of_measurement: 'gal/min' };
+        return { states, config: { unit_system: { temperature: units } } };
+      }
+
+      const out = document.getElementById('out');
+      const only = params.get('case');
+      for (const [name, { config, values, units }] of Object.entries(cases)) {
+        if (only && name !== only) continue;
+        const h = document.createElement('h2'); h.textContent = name; out.append(h);
+        const row = document.createElement('div'); row.className = 'row'; out.append(row);
+        for (const width of ['phone', 'desk']) {
+          const wrap = document.createElement('div'); wrap.className = width;
+          const card = document.createElement('heat-pump-house-card');
+          card.setConfig({ type: 'custom:heat-pump-house-card', ...JSON.parse(JSON.stringify(config)) });
+          card.hass = { ...hass(values, units), themes: { darkMode: !document.body.classList.contains('light') } };
+          wrap.append(card); row.append(wrap);
+        }
+      }
+    </script>
+  </body>
+</html>

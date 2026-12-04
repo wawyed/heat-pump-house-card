@@ -1,0 +1,33 @@
+name: Pull request
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - name: dist matches the source
+        run: git diff --exit-code -- dist
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - run: pip install -r docs/requirements.txt
+      - name: documentation builds
+        run: sphinx-build -W -b html docs docs/_build/html
+      - name: version is raised
+        run: test "$(node scripts/version-check.mjs)" = "true"

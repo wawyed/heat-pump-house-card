@@ -1,0 +1,63 @@
+# Heat Pump House Card
+
+A Home Assistant dashboard card that draws your heat pump as a live diagram: outdoor unit, three-way valve,
+heating circuit and hot water store, with animated pipes, defrost, electric power, heat output and COP.
+
+![Heating with a phase change store](docs/images/phase-change.png)
+
+## Features
+
+- The hot water store can be a **water tank** or a **phase change store**, or you can have none.
+- The heating circuit is optional too, and both can be given your own names.
+- Anything you don't configure is not drawn.
+- Units follow your sensors: °C or °F, L/min, m³/h or gal/min, W or kW, Wh or kWh.
+- Tap a value for its details. Optional tap, hold and double-tap actions per area.
+- Visual editor.
+- Display only: the card changes nothing unless you configure an action and tap it.
+
+Tested on a Samsung EHS monobloc. It should work with any heat pump that provides the sensors.
+
+| Water tank                          | No store                              | Defrost                             |
+| ----------------------------------- | ------------------------------------- | ----------------------------------- |
+| ![Water tank](docs/images/tank.png) | ![No store](docs/images/no-store.png) | ![Defrost](docs/images/defrost.png) |
+
+## Install
+
+### HACS
+
+[![Open your Home Assistant instance and open this repository in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=wawyed&repository=heat-pump-house-card&category=plugin)
+
+Or by hand: HACS, then the three-dot menu, **Custom repositories**, add
+`https://github.com/wawyed/heat-pump-house-card` with type **Dashboard**, and install **Heat Pump House Card**.
+
+### Manual
+
+1. Download `heat-pump-house-card.js` from the latest release into `config/www/`.
+2. Add a dashboard resource: URL `/local/heat-pump-house-card.js`, type **JavaScript module**.
+
+## Minimum config
+
+You need `compressor_hz` or `power_in` for the card to know that the heat pump is running.
+
+```yaml
+type: custom:heat-pump-house-card
+entities:
+  power_in: sensor.heat_pump_power
+  flow_temp: sensor.heat_pump_flow_temperature
+  return_temp: sensor.heat_pump_return_temperature
+heating: {}
+```
+
+## Documentation
+
+All options and examples: <https://wawyed.github.io/heat-pump-house-card/>
+
+## Development
+
+`npm ci`, then `npm test`, `npm run lint`, `npm run typecheck` and `npm run build`. The build writes
+`dist/heat-pump-house-card.js`. To see the card with invented data, serve the repository (for example
+`python -m http.server`) and open `/preview/`.
+
+## Licence
+
+MIT
