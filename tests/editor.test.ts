@@ -114,6 +114,45 @@ describe('editor', () => {
     }
     editor.remove();
   });
+  it('changing the store type and back restores that type’s settings', async () => {
+    const editor = document.createElement('heat-pump-house-card-editor') as HTMLElement & {
+      setConfig(c: unknown): void;
+      hass: unknown;
+      updateComplete: Promise<unknown>;
+    };
+    let config: Record<string, unknown> = RAW;
+    editor.setConfig(config);
+    editor.hass = hass();
+    document.body.append(editor);
+    editor.addEventListener('config-changed', (e) => {
+      config = (e as CustomEvent).detail.config;
+      editor.setConfig(config);
+    });
+    const change = async (values: Record<string, unknown>) => {
+      await editor.updateComplete;
+      const form = editor.shadowRoot!.querySelector('ha-form') as HTMLElement & { data: object };
+      form.dispatchEvent(
+        new CustomEvent('value-changed', { detail: { value: { ...form.data, ...values } } }),
+      );
+    };
+    await change({ 'store.type': 'tank' });
+    expect(config.store).not.toHaveProperty('percent');
+    await change({ 'store.type': 'phase_change' });
+    expect(config.store).toEqual(RAW.store);
+
+    // the tank's own settings come back too, and shared ones keep their latest value
+    await change({ 'store.type': 'tank' });
+    await change({ 'store.temperature_bottom': 'sensor.bottom', 'store.name': 'Cylinder' });
+    await change({ 'store.element': '' });
+    await change({ 'store.type': 'phase_change' });
+    expect(config.store).toMatchObject({ name: 'Cylinder', percent: 'sensor.spct', energy: 'sensor.skwh' });
+    expect(config.store).not.toHaveProperty('temperature_bottom');
+    expect(config.store).not.toHaveProperty('element');
+    await change({ 'store.type': 'tank' });
+    expect(config.store).toMatchObject({ temperature_bottom: 'sensor.bottom', name: 'Cylinder' });
+    expect(config.store).not.toHaveProperty('percent');
+    editor.remove();
+  });
   it('the card hands out the editor, which reports changes', async () => {
     const editor = HeatPumpHouseCard.getConfigElement() as HTMLElement & {
       setConfig(c: unknown): void;

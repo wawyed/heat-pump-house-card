@@ -142,6 +142,8 @@ export class HeatPumpHouseCardEditor extends LitElement {
   declare private _config?: Obj;
   /** Blocks switched off while this editor is open, so switching them on again restores their settings. */
   private _removed: Obj = {};
+  /** The store as it was before each change of type, so changing back restores that type's settings. */
+  private _types: Partial<Record<StoreType, Obj>> = {};
 
   setConfig(config: Obj) {
     this._config = config;
@@ -156,6 +158,20 @@ export class HeatPumpHouseCardEditor extends LitElement {
       if (block in previous && !(block in next)) this._removed[block] = previous[block];
       else if (!(block in previous) && block in next && block in this._removed)
         next[block] = this._removed[block];
+    }
+    if (isObj(previous.store) && isObj(next.store)) {
+      const from = storeType(previous.store);
+      const to = storeType(next.store);
+      if (from !== to) {
+        this._types[from] = previous.store;
+        // Only the settings the other type doesn't have: shared ones keep what they are now.
+        const own = STORE_KEYS[to].filter((key) => !STORE_KEYS[from].includes(key));
+        const kept = own.flatMap((key) => {
+          const value = this._types[to]?.[key];
+          return value === undefined ? [] : [[key, value]];
+        });
+        next.store = { ...next.store, ...Object.fromEntries(kept) };
+      }
     }
     this._config = next;
     this.dispatchEvent(
