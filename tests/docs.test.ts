@@ -26,6 +26,21 @@ describe('documentation', () => {
     for (const key of Object.keys(raw.entities ?? {})) expect(ENTITY_KEYS).toContain(key);
     for (const key of Object.keys(raw.areas ?? {})) expect(AREA_NAMES).toContain(key);
   });
+  it('the README images have full addresses, so they show outside GitHub', () => {
+    const links = [...read('README.md').matchAll(/!\[[^\]]*\]\(([^)]+)\)/g)].map((m) => m[1]);
+    expect(links.length).toBeGreaterThan(0);
+    for (const link of links) expect(link).toMatch(/^https:\/\//);
+  });
+  it('the README leaves the install steps out of the Marketplace listing', () => {
+    const readme = read('README.md');
+    const shown = readme.replace(
+      /<!-- ha-marketplace:exclude-start -->[\s\S]*?<!-- ha-marketplace:exclude-end -->/g,
+      '',
+    );
+    expect(readme).toContain('## Install');
+    expect(shown).not.toContain('## Install');
+    expect(shown).toContain('## Minimum config');
+  });
   it('documents every entity key and area', () => {
     const configuration = read('docs/configuration.md');
     for (const key of [...ENTITY_KEYS, ...AREA_NAMES]) expect(configuration).toContain(`\`${key}\``);

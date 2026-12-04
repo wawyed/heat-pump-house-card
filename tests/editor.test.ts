@@ -85,6 +85,35 @@ describe('editor', () => {
     expect(toPhase).not.toHaveProperty('target');
     expect(toPhase).not.toHaveProperty('temperature_bottom');
   });
+  it('a block switched off and on again gets its settings back', async () => {
+    const editor = document.createElement('heat-pump-house-card-editor') as HTMLElement & {
+      setConfig(c: unknown): void;
+      hass: unknown;
+      updateComplete: Promise<unknown>;
+    };
+    let config: Record<string, unknown> = RAW;
+    editor.setConfig(config);
+    editor.hass = hass();
+    document.body.append(editor);
+    editor.addEventListener('config-changed', (e) => {
+      config = (e as CustomEvent).detail.config;
+      editor.setConfig(config); // Home Assistant hands the new config straight back
+    });
+    const toggle = async (name: string, on: boolean) => {
+      await editor.updateComplete;
+      const form = editor.shadowRoot!.querySelector('ha-form') as HTMLElement & { data: object };
+      form.dispatchEvent(
+        new CustomEvent('value-changed', { detail: { value: { ...form.data, [name]: on } } }),
+      );
+    };
+    for (const block of ['heating', 'store'] as const) {
+      await toggle(`${block}.enabled`, false);
+      expect(config).not.toHaveProperty(block);
+      await toggle(`${block}.enabled`, true);
+      expect(config[block]).toEqual(RAW[block]);
+    }
+    editor.remove();
+  });
   it('the card hands out the editor, which reports changes', async () => {
     const editor = HeatPumpHouseCard.getConfigElement() as HTMLElement & {
       setConfig(c: unknown): void;

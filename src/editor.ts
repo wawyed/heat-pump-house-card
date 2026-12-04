@@ -140,6 +140,8 @@ export class HeatPumpHouseCardEditor extends LitElement {
 
   declare hass?: Hass;
   declare private _config?: Obj;
+  /** Blocks switched off while this editor is open, so switching them on again restores their settings. */
+  private _removed: Obj = {};
 
   setConfig(config: Obj) {
     this._config = config;
@@ -148,7 +150,14 @@ export class HeatPumpHouseCardEditor extends LitElement {
   private _changed(ev: CustomEvent<{ value: Obj }>) {
     ev.stopPropagation();
     if (!this._config) return;
-    this._config = fromForm(ev.detail.value, this._config);
+    const previous = this._config;
+    const next = fromForm(ev.detail.value, previous);
+    for (const block of ['heating', 'store']) {
+      if (block in previous && !(block in next)) this._removed[block] = previous[block];
+      else if (!(block in previous) && block in next && block in this._removed)
+        next[block] = this._removed[block];
+    }
+    this._config = next;
     this.dispatchEvent(
       new CustomEvent('config-changed', { bubbles: true, composed: true, detail: { config: this._config } }),
     );

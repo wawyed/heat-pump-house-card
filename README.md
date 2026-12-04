@@ -3,7 +3,7 @@
 A Home Assistant dashboard card that draws your heat pump as a live diagram: outdoor unit, three-way valve,
 heating circuit and hot water store, with animated pipes, defrost, electric power, heat output and COP.
 
-![Heating with a phase change store](docs/images/phase-change.png)
+![Heating with a phase change store](https://raw.githubusercontent.com/wawyed/heat-pump-house-card/main/docs/images/phase-change.png)
 
 ## Features
 
@@ -17,9 +17,11 @@ heating circuit and hot water store, with animated pipes, defrost, electric powe
 
 Tested on a Samsung EHS monobloc. It should work with any heat pump that provides the sensors.
 
-| Water tank                          | No store                              | Defrost                             |
-| ----------------------------------- | ------------------------------------- | ----------------------------------- |
-| ![Water tank](docs/images/tank.png) | ![No store](docs/images/no-store.png) | ![Defrost](docs/images/defrost.png) |
+| Water tank                                                                                             | No store                                                                                                 | Defrost                                                                                                |
+| ------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| ![Water tank](https://raw.githubusercontent.com/wawyed/heat-pump-house-card/main/docs/images/tank.png) | ![No store](https://raw.githubusercontent.com/wawyed/heat-pump-house-card/main/docs/images/no-store.png) | ![Defrost](https://raw.githubusercontent.com/wawyed/heat-pump-house-card/main/docs/images/defrost.png) |
+
+<!-- ha-marketplace:exclude-start -->
 
 ## Install
 
@@ -42,6 +44,8 @@ This button opens the card directly:
 
 1. Download `heat-pump-house-card.js` from the latest release into `config/www/`.
 2. Add a dashboard resource: URL `/local/heat-pump-house-card.js`, type **JavaScript module**.
+
+<!-- ha-marketplace:exclude-end -->
 
 ## Minimum config
 
