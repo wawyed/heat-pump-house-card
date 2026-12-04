@@ -62,12 +62,14 @@ Leave the block out if there is no store: the valve and the second pipe run are 
 | `name`               | both           | Title (cut with `…` if too wide). Default `Hot water` |
 | `temperature`        | both           | Store temperature; for a tank, the top reading        |
 | `temperature_bottom` | `tank`         | Bottom reading                                        |
+| `target`             | `tank`         | Set temperature: a water heater, thermostat or sensor |
 | `percent`            | `phase_change` | Charge, 0 to 100, drawn as a bar                      |
 | `energy`             | `phase_change` | Energy stored (Wh, kWh or MWh)                        |
 | `element`            | both           | On/off sensor for an immersion or booster element     |
 | `switch`             | both           | Power icon: any state except `off` counts as on       |
 
-A tank is shaded from blue at 20 °C to red at 60 °C.
+A tank shows a small cylinder beside its readings: the upper half takes the top temperature, the lower half
+the bottom one, from blue at 20 °C to red at 60 °C. With one reading it is a single colour.
 
 ## Which circuit is lit
 

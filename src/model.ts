@@ -40,9 +40,9 @@ export function buildModel(hass: Hass, config: Config): Model {
   };
   const temp = (id?: string) => ({ value: num(states, id), unit: unitOf(states, id) ?? systemUnit });
   const tempText = (t: { value: number | null; unit: string }) => fmt(t.value, 1, t.unit);
-  /** A climate entity's setpoint, else the entity's state. */
+  /** A climate or water heater entity's set temperature, else the entity's state. */
   const setpoint = (id?: string) => {
-    if (!id?.startsWith('climate.')) return temp(id);
+    if (!id || !/^(climate|water_heater)\./.test(id)) return temp(id);
     const v = states[id]?.attributes?.temperature;
     const n = v === null || v === undefined ? NaN : Number(v);
     return { value: Number.isFinite(n) ? n : null, unit: systemUnit };
@@ -136,6 +136,7 @@ export function buildModel(hass: Hass, config: Config): Model {
       storeCharge: charge.length ? charge.join(' · ') : DASH,
       storeTemp: tempText(temp(store?.temperature)),
       storeTempBottom: tempText(temp(store?.temperature_bottom)),
+      storeTarget: tempText(setpoint(store?.target)),
       powerIn: power(powerIn),
       heatOut: running ? power(heat) : DASH,
       cop: copOk && cop !== null ? cop.toFixed(1) : DASH,

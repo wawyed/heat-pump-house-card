@@ -10,7 +10,7 @@ interface Field {
 
 const HEATING_KEYS = ['name', 'room_temperature', 'room_target', 'switch'];
 const STORE_KEYS: Record<StoreType, string[]> = {
-  tank: ['name', 'temperature', 'temperature_bottom', 'element', 'switch'],
+  tank: ['name', 'temperature', 'temperature_bottom', 'target', 'element', 'switch'],
   phase_change: ['name', 'temperature', 'percent', 'energy', 'element', 'switch'],
 };
 
@@ -42,6 +42,7 @@ const LABELS: Record<string, string> = {
   'store.name': 'Store name',
   'store.temperature': 'Store temperature (tank: top)',
   'store.temperature_bottom': 'Tank temperature, bottom',
+  'store.target': 'Tank target (water heater, thermostat or sensor)',
   'store.percent': 'Charge percent',
   'store.energy': 'Energy stored',
   'store.element': 'Immersion / booster element',

@@ -25,6 +25,8 @@ describe('editor', () => {
     expect(names(TANK)).toContain('store.temperature_bottom');
     expect(names(TANK)).not.toContain('store.percent');
     expect(names(TANK)).not.toContain('store.energy');
+    expect(names(TANK)).toContain('store.target');
+    expect(names(RAW)).not.toContain('store.target');
     expect(names(RAW)).toContain('store.percent');
     expect(names(RAW)).not.toContain('store.temperature_bottom');
   });
@@ -78,7 +80,9 @@ describe('editor', () => {
     expect(toTank).not.toHaveProperty('percent');
     expect(toTank).not.toHaveProperty('energy');
     expect(toTank.temperature).toBe('sensor.stemp');
-    const toPhase = edit(TANK, { 'store.type': 'phase_change' }).store;
+    const withTarget = { ...TANK, store: { ...TANK.store, target: 'water_heater.hw' } };
+    const toPhase = edit(withTarget, { 'store.type': 'phase_change' }).store;
+    expect(toPhase).not.toHaveProperty('target');
     expect(toPhase).not.toHaveProperty('temperature_bottom');
   });
   it('the card hands out the editor, which reports changes', async () => {

@@ -34,6 +34,7 @@
       const phase = { type: 'phase_change', temperature: 'sensor.store', percent: 'sensor.store_percent',
         energy: 'sensor.store_energy', element: 'binary_sensor.element', switch: 'water_heater.hot_water' };
       const tank = { type: 'tank', temperature: 'sensor.tank_top', temperature_bottom: 'sensor.tank_bottom',
+        target: 'water_heater.hot_water',
         element: 'binary_sensor.element', switch: 'water_heater.hot_water' };
       const full = { entities, heating, store: phase, areas: { stats: { tap_action: { action: 'more-info' } } } };
       const named = { ...full, heating: { ...heating, name: 'Radiators' }, store: { ...phase, name: 'Sunamp' } };
@@ -70,6 +71,7 @@
         const states = {};
         for (const [id, state] of Object.entries({ ...base, ...values })) states[id] = { entity_id: id, state: String(state), attributes: {} };
         states['climate.heating'].attributes = { temperature: units === '°F' ? 70 : 21 };
+        states['water_heater.hot_water'].attributes = { temperature: units === '°F' ? 122 : 50 };
         if (units === '°F') states['sensor.rate'].attributes = { unit_of_measurement: 'gal/min' };
         return { states, config: { unit_system: { temperature: units } } };
       }

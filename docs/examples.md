@@ -28,6 +28,7 @@ store:
   type: tank
   temperature: sensor.tank_top_temperature
   temperature_bottom: sensor.tank_bottom_temperature
+  target: water_heater.hot_water
   element: binary_sensor.immersion_heater
   switch: water_heater.hot_water
 ```
@@ -107,6 +108,7 @@ heating:
 store:
   type: tank
   temperature: sensor.200000_dhw_tank_temperature
+  target: water_heater.200000_hot_water
   element: binary_sensor.200000_booster_heater_on
   switch: water_heater.200000_hot_water
 ```

@@ -47,6 +47,7 @@ export interface StoreConfig {
   name: string;
   temperature?: string;
   temperature_bottom?: string;
+  target?: string;
   percent?: string;
   energy?: string;
   element?: string;
@@ -94,6 +95,7 @@ export type TextKey =
   | 'storeCharge'
   | 'storeTemp'
   | 'storeTempBottom'
+  | 'storeTarget'
   | 'powerIn'
   | 'heatOut'
   | 'cop'

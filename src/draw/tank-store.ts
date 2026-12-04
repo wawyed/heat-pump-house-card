@@ -1,11 +1,10 @@
 import { nothing, svg } from 'lit';
 import type { Config, Model, StoreConfig } from '../types';
 import { boxName } from './common';
-import { COLD, HOT, IDLE } from './constants';
+import { COLD, HOT, ICON, IDLE, MUTED } from './constants';
 
 const COLD_C = 20;
 const HOT_C = 60;
-const SHAPE = 'M290 190 Q290 178 342 178 Q394 178 394 190 V272 Q394 284 342 284 Q290 284 290 272 Z';
 
 const channels = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 
@@ -20,21 +19,29 @@ export function tankColor(tempC: number | null): string {
     .join('')}`;
 }
 
-/** A water tank: a cylinder shaded from its top reading to its bottom reading. */
+/** A water tank: the same box as the others, with a small tank (top and bottom colour) beside the readings. */
 export function drawTankStore(m: Model, store: StoreConfig, _c: Config, stroke: string | null) {
   const known = m.tankTempsC.filter((t): t is number => t !== null);
   const top = m.tankTempsC[0] ?? known[0] ?? null;
   const bottom = m.tankTempsC[m.tankTempsC.length - 1] ?? known[0] ?? null;
-  const reading = (y: number, entity: string | undefined, text: string) =>
+  const reading = (y: number, weight: number, entity: string | undefined, text: string) =>
     entity
-      ? svg`<text x="342" y=${y} text-anchor="middle" font-size="16" font-weight="600" data-entity=${entity}>${text}</text>`
+      ? svg`<text x="326" y=${y} font-size="16" font-weight=${weight} data-entity=${entity}>${text}</text>`
       : nothing;
-  return svg`<defs><linearGradient id="tank" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0.15" stop-color=${tankColor(top)}/>
-      <stop offset="0.85" stop-color=${tankColor(bottom)}/>
-    </linearGradient></defs>
-    <path d=${SHAPE} fill="url(#tank)" fill-opacity=".4" stroke=${stroke ?? 'var(--divider-color,#3a4048)'} stroke-width="1.5"/>
+  return svg`<rect x="290" y="178" width="104" height="106" rx="8" class="box" style=${stroke ? `stroke:${stroke}` : ''}/>
     ${boxName(store.name, 198, !!store.switch)}
-    ${reading(228, store.temperature, m.text.storeTemp)}
-    ${reading(268, store.temperature_bottom, m.text.storeTempBottom)}`;
+    <clipPath id="tank"><rect x="298" y="212" width="20" height="62" rx="7"/></clipPath>
+    <g clip-path="url(#tank)">
+      <rect data-fill x="298" y="212" width="20" height="31" fill=${tankColor(top)}/>
+      <rect data-fill x="298" y="243" width="20" height="31" fill=${tankColor(bottom)}/>
+    </g>
+    <rect x="298" y="212" width="20" height="62" rx="7" fill="none" stroke=${IDLE} stroke-width="2"/>
+    ${reading(226, 700, store.temperature, m.text.storeTemp)}
+    ${reading(248, 500, store.temperature_bottom, m.text.storeTempBottom)}
+    ${
+      store.target
+        ? svg`<path d=${ICON.thermostat} transform="translate(324 258) scale(.6)" style="fill:${MUTED}"/>
+          <text data-target x="342" y="270" font-size="14" font-weight="500" class="sub" data-entity=${store.target}>${m.text.storeTarget}</text>`
+        : nothing
+    }`;
 }
