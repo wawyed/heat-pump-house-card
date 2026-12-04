@@ -1,10 +1,15 @@
 # Installation
 
-## HACS
+## Marketplace
 
-1. Open HACS, then the three-dot menu, **Custom repositories**.
-2. Add `https://github.com/wawyed/heat-pump-house-card` with type **Dashboard**.
-3. Install **Heat Pump House Card** and reload the browser.
+1. Go to **Settings**, **Marketplace** (administrators only).
+2. Select **Add from link**, enter `wawyed/heat-pump-house-card` and select **Add**. If asked for a type,
+   choose **Dashboard**.
+3. Open **Heat Pump House Card**, select **Install**, then **Install** again.
+4. Reload your browser.
+
+The Marketplace asks you to connect GitHub if you haven't. It replaced HACS in Home Assistant 2026.11; on an
+older version, add the repository to HACS as a custom repository of type **Dashboard**.
 
 ## Manual
 
