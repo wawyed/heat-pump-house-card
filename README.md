@@ -28,13 +28,12 @@ Tested on a Samsung EHS monobloc. It should work with any heat pump that provide
 ### Marketplace
 
 1. Go to **Settings**, **Marketplace** (administrators only).
-2. Select **Add from link**, enter `wawyed/heat-pump-house-card` and select **Add**. If asked for a type,
-   choose **Dashboard**.
-3. Open **Heat Pump House Card**, select **Install**, then **Install** again.
+2. Search for **Heat Pump House Card** and open it.
+3. Select **Install**, then **Install** again.
 4. Reload your browser.
 
 The Marketplace asks you to connect GitHub if you haven't. It replaced HACS in Home Assistant 2026.11; on an
-older version, add the repository to HACS as a custom repository of type **Dashboard**.
+older version, search for the card in HACS.
 
 This button opens the card directly:
 
